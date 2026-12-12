@@ -8,6 +8,8 @@ import {
   type Project,
 } from "./lib/storage";
 
+let nextBurstId = 0;
+
 function App() {
   const [projects, setProjects] = useState<Project[]>(() => loadProjects());
   const [expandedProjects, setExpandedProjects] = useState<number[]>(() => {
@@ -27,6 +29,8 @@ function App() {
   const [projectBursts, setProjectBursts] = useState<
     Record<number, { id: number; points: Array<{ x: number; y: number }> }>
   >({});
+  const [draggedTask, setDraggedTask] = useState<{ projectId: number; taskId: number } | null>(null);
+  const [dragOverTaskId, setDragOverTaskId] = useState<number | null>(null);
 
   useEffect(() => {
     saveProjects(projects);
@@ -62,7 +66,7 @@ function App() {
     );
 
     if (isCompleting) {
-      const burstId = Date.now() + Math.random();
+      const burstId = ++nextBurstId;
       const burstPoints = (() => {
         const taskRow = input?.closest(".task") as HTMLElement | null;
         const projectCard = input?.closest(".project-card") as HTMLElement | null;
@@ -269,6 +273,54 @@ function App() {
     );
   };
 
+  const reorderTask = (projectId: number, draggedTaskId: number, targetTaskId: number) => {
+    if (draggedTaskId === targetTaskId) {
+      return;
+    }
+
+    setProjects((currentProjects) =>
+      currentProjects.map((project) => {
+        if (project.id !== projectId) {
+          return project;
+        }
+
+        const draggedIndex = project.tasks.findIndex((task) => task.id === draggedTaskId);
+        const targetIndex = project.tasks.findIndex((task) => task.id === targetTaskId);
+
+        if (draggedIndex === -1 || targetIndex === -1) {
+          return project;
+        }
+
+        const nextTasks = [...project.tasks];
+        const [draggedTaskItem] = nextTasks.splice(draggedIndex, 1);
+        nextTasks.splice(targetIndex, 0, draggedTaskItem);
+
+        return { ...project, tasks: nextTasks };
+      })
+    );
+  };
+
+  const moveTask = (projectId: number, taskId: number, direction: -1 | 1) => {
+    setProjects((currentProjects) =>
+      currentProjects.map((project) => {
+        if (project.id !== projectId) {
+          return project;
+        }
+
+        const currentIndex = project.tasks.findIndex((task) => task.id === taskId);
+        const nextIndex = currentIndex + direction;
+
+        if (currentIndex === -1 || nextIndex < 0 || nextIndex >= project.tasks.length) {
+          return project;
+        }
+
+        const nextTasks = [...project.tasks];
+        [nextTasks[currentIndex], nextTasks[nextIndex]] = [nextTasks[nextIndex], nextTasks[currentIndex]];
+        return { ...project, tasks: nextTasks };
+      })
+    );
+  };
+
   const resetAllData = () => {
     const confirmed = window.confirm("Clear all projects and tasks?");
 
@@ -284,6 +336,8 @@ function App() {
     setAddingTaskFor(null);
     setSearchQuery("");
     setSearchOpen(false);
+    setDraggedTask(null);
+    setDragOverTaskId(null);
   };
 
   const normalizedQuery = searchQuery.trim().toLowerCase();
@@ -439,7 +493,7 @@ function App() {
       <header className="app-header">
         <div className="brand-row">
           <div className="brand-block">
-            <span className="brand-name">little lists</span>
+            <h1 className="brand-name">little lists</h1>
             <span className="brand-tagline">your little place</span>
           </div>
 
@@ -621,7 +675,35 @@ function App() {
                           editingTask?.projectId === project.id && editingTask?.taskId === task.id;
 
                         return (
-                          <li key={task.id} className={task.completed ? "task done" : "task"}>
+                          <li
+                            key={task.id}
+                            className={[
+                              "task",
+                              task.completed ? "done" : "",
+                              draggedTask?.projectId === project.id && draggedTask.taskId === task.id ? "dragging" : "",
+                              dragOverTaskId === task.id ? "drag-over" : "",
+                            ].filter(Boolean).join(" ")}
+                            onDragOver={(event) => {
+                              if (draggedTask?.projectId === project.id) {
+                                event.preventDefault();
+                                event.dataTransfer.dropEffect = "move";
+                                setDragOverTaskId(task.id);
+                              }
+                            }}
+                            onDragLeave={(event) => {
+                              if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
+                                setDragOverTaskId((current) => current === task.id ? null : current);
+                              }
+                            }}
+                            onDrop={(event) => {
+                              event.preventDefault();
+                              if (draggedTask?.projectId === project.id) {
+                                reorderTask(project.id, draggedTask.taskId, task.id);
+                              }
+                              setDraggedTask(null);
+                              setDragOverTaskId(null);
+                            }}
+                          >
                             {isEditingTask ? (
                               <div className="task-inline-editor">
                                 <input
@@ -643,6 +725,37 @@ function App() {
                               </div>
                             ) : (
                               <>
+                                {!normalizedQuery ? (
+                                  <button
+                                    type="button"
+                                    className="task-drag-handle"
+                                    draggable
+                                    aria-label={`Move ${task.title}`}
+                                    title="Drag to reorder"
+                                    onDragStart={(event) => {
+                                      event.dataTransfer.effectAllowed = "move";
+                                      event.dataTransfer.setData("text/plain", String(task.id));
+                                      setDraggedTask({ projectId: project.id, taskId: task.id });
+                                    }}
+                                    onDragEnd={() => {
+                                      setDraggedTask(null);
+                                      setDragOverTaskId(null);
+                                    }}
+                                    onKeyDown={(event) => {
+                                      if (event.key === "ArrowUp") {
+                                        event.preventDefault();
+                                        moveTask(project.id, task.id, -1);
+                                      }
+                                      if (event.key === "ArrowDown") {
+                                        event.preventDefault();
+                                        moveTask(project.id, task.id, 1);
+                                      }
+                                    }}
+                                  >
+                                    ⠿
+                                  </button>
+                                ) : null}
+
                                 <label className="task-label">
                                   <input
                                     type="checkbox"

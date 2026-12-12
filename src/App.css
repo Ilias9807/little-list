@@ -525,6 +525,7 @@ body::before {
   display: inline-block;
   font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
   font-size: 1.9rem;
+  margin: 0;
   line-height: 1;
   font-weight: 700;
   letter-spacing: -0.08em;
@@ -831,6 +832,43 @@ body::before {
   border: 1px solid rgba(121, 108, 90, 0.08);
   transition: transform 0.22s ease, opacity 0.22s ease, background-color 0.22s ease, box-shadow 0.22s ease;
   overflow: visible;
+}
+
+.task.dragging {
+  opacity: 0.45;
+  transform: scale(0.985);
+}
+
+.task.drag-over {
+  border-color: rgba(113, 144, 118, 0.45);
+  box-shadow: 0 -3px 0 -1px #719076;
+}
+
+.task-drag-handle {
+  width: 24px;
+  height: 28px;
+  flex: 0 0 24px;
+  display: grid;
+  place-items: center;
+  border: none;
+  border-radius: 8px;
+  padding: 0;
+  background: transparent;
+  color: rgba(107, 98, 84, 0.65);
+  font-size: 1.05rem;
+  line-height: 1;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+
+.task-drag-handle:active {
+  cursor: grabbing;
+}
+
+.task-drag-handle:focus-visible {
+  outline: 2px solid rgba(113, 144, 118, 0.55);
+  outline-offset: 1px;
 }
 
 .project-completion-burst {

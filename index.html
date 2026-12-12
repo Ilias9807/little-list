@@ -4,12 +4,44 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#f7f1e3" />
-    <meta name="description" content="little list — your little place for things to do." />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=2" />
-    <title>little list</title>
+    <meta name="description" content="Little Lists is a simple, calm, local-first to-do app for organizing projects and everyday tasks in your browser." />
+    <meta name="keywords" content="todo app, to-do list, task manager, local-first app, simple task list, project organizer" />
+    <meta name="author" content="Little Lists" />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <meta name="googlebot" content="index, follow" />
+
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=3" />
+    <link rel="manifest" href="/site.webmanifest" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Little Lists" />
+    <meta property="og:title" content="Little Lists — Simple To-Do App" />
+    <meta property="og:description" content="A calm, local-first place to organize projects and everyday tasks." />
+
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="Little Lists — Simple To-Do App" />
+    <meta name="twitter:description" content="A calm, local-first place to organize projects and everyday tasks." />
+
+    <title>Little Lists — Simple To-Do App</title>
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "Little Lists",
+        "applicationCategory": "UtilitiesApplication",
+        "operatingSystem": "Any",
+        "description": "A simple, calm, local-first to-do app for organizing projects and everyday tasks.",
+        "browserRequirements": "Requires a modern web browser",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
+    <noscript>
+      <p>Little Lists is a simple local-first to-do app. Enable JavaScript to organize projects and tasks.</p>
+    </noscript>
   </body>
 </html>
