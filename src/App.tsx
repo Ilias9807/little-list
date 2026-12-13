@@ -509,6 +509,10 @@ function App() {
           </div>
         </div>
 
+        <p className="app-description">
+          A free online to-do list that saves your projects and tasks in your browser. No account, no ads.
+        </p>
+
         {searchOpen ? (
           <div className="header-search-wrap">
             <input

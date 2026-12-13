@@ -540,6 +540,13 @@ body::before {
   font-weight: 600;
 }
 
+.app-description {
+  margin: 14px 0 0;
+  color: #756c62;
+  font-size: 0.84rem;
+  line-height: 1.5;
+}
+
 .header-actions {
   display: flex;
   align-items: center;
